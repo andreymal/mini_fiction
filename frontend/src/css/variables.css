@@ -13,4 +13,36 @@
     --color-green: #729D34;
     --color-blue: #668FF1;
     --color-violet: #9B82E6;
+
+    /* Site palette */
+    --clr-brand: #1D2A4F;
+    --clr-brand-light: #2d3f7a;
+    --clr-brand-text: #FAFAE8;
+    --clr-accent: #5c7cfa;
+    --clr-accent-hover: #4263eb;
+
+    --clr-bg: #e8eaf0;
+    --clr-surface: #F7F8FC;
+    --clr-card: #ffffff;
+    --clr-card-alt: #f2f4fb;
+    --clr-border: #dde1ee;
+    --clr-muted: #8892b0;
+    --clr-text: #2d3748;
+    --clr-link: #4263eb;
+    --clr-link-hover: #2c4ecf;
+
+    /* Cover image dimensions */
+    --cover-w-list: 80px;
+    --cover-h-list: 112px;
+    --cover-w-view: 180px;
+    --cover-h-view: 252px;
+
+    /* Shadows */
+    --shadow-card: 0 2px 8px rgba(29, 42, 79, 0.10);
+    --shadow-card-hover: 0 6px 20px rgba(29, 42, 79, 0.18);
+
+    /* Border radius */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
 }

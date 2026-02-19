@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 from flask_babel import lazy_gettext, lazy_pgettext
-from wtforms import SelectField, StringField, TextAreaField, BooleanField
+from wtforms import SelectField, StringField, TextAreaField, BooleanField, FileField
 from pony import orm
 
 from mini_fiction.models import Character, Rating
@@ -127,3 +127,10 @@ class StoryForm(Form):
     )
 
     minor = BooleanField('', default=False)
+
+    cover_image = FileField(
+        lazy_gettext('Cover image'),
+        description=lazy_gettext('Upload a cover image for the story (JPEG, PNG, WebP; max 1 MiB)'),
+    )
+
+    delete_cover = BooleanField(lazy_gettext('Delete cover image'), default=False)

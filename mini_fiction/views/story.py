@@ -10,7 +10,9 @@ from pony.orm import db_session, desc
 from mini_fiction.bl.migration import enrich_story
 from mini_fiction.forms.story import StoryForm
 from mini_fiction.forms.comment import CommentForm
+from mini_fiction.logic.image import save_image, CoverBundle, cleanup_image
 from mini_fiction.models import Author, Story, Chapter, Rating, StoryLog, Favorites, Bookmark, Subscription
+from mini_fiction.utils.misc import call_after_request as later
 from mini_fiction.validation import ValidationError
 from mini_fiction.utils.misc import calc_maxdepth
 from mini_fiction.views.editlog import load_users_for_editlog
@@ -371,12 +373,22 @@ def add():
         elif formdata['status'] == 2:
             formdata['status'] = 'freezed'
 
+        cover_file = formdata.pop('cover_image', None)
+        formdata.pop('delete_cover', None)
+
         try:
             story = Story.bl.create([current_user], formdata)
         except ValidationError as exc:
             form.set_errors(exc.errors)
             ctx['not_saved'] = True
         else:
+            # Handle cover image upload after story is created
+            if cover_file and cover_file.filename:
+                raw_data = cover_file.stream.read(1024 * 1024 + 1)
+                if len(raw_data) <= 1024 * 1024:
+                    saved = save_image(bundle=CoverBundle, raw_data=raw_data)
+                    if saved:
+                        story.cover_image = saved
             return redirect(url_for('story.edit_chapters', pk=story.id))
 
     return render_template('story_add.html', **ctx)
@@ -436,13 +448,37 @@ def edit(pk):
 
             minor = formdata.pop('minor', False)
 
+            cover_errors = []
+            if formdata.pop('delete_cover', False):
+                old_cover = story.cover_image
+                if old_cover:
+                    later(lambda: cleanup_image(old_cover))
+                    del story.cover_image
+            elif formdata.get('cover_image') and formdata['cover_image'].filename:
+                raw_data = formdata['cover_image'].stream.read(1024 * 1024 + 1)
+                if len(raw_data) > 1024 * 1024:
+                    cover_errors.append(gettext('Cover image is too large (max 1 MiB)'))
+                else:
+                    old_cover = story.cover_image
+                    saved = save_image(bundle=CoverBundle, raw_data=raw_data)
+                    if not saved:
+                        cover_errors.append(gettext('Cannot read cover image'))
+                    else:
+                        story.cover_image = saved
+                        later(lambda: cleanup_image(old_cover))
+            formdata.pop('cover_image', None)
+
             try:
                 story = story.bl.update(current_user, formdata, minor=minor)
             except ValidationError as exc:
                 form.set_errors(exc.errors)
                 ctx['not_saved'] = True
             else:
-                ctx['saved'] = True
+                if cover_errors:
+                    form.cover_image.errors = cover_errors
+                    ctx['not_saved'] = True
+                else:
+                    ctx['saved'] = True
                 # Заголовок могли изменить, обновляем
                 ctx['page_title'] = 'Редактирование «{}»'.format(story.title)
                 # Приводим теги к нормализованному виду

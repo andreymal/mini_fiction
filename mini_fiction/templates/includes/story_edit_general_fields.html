@@ -159,3 +159,30 @@
         {% endif %}
       </div>
 </div>
+
+<!-- Обложка -->
+<div class="control-group{% if form.cover_image.errors %} error{% endif %}">
+    {{ form.cover_image.label(class_='control-label') }}
+    <div class="controls">
+        {% if story is defined and story.cover_bundle %}
+            <div class="cover-preview">
+                <picture>
+                    <source type="image/webp" srcset="{{ url_for('media', filename=story.cover_bundle.x160.webp) }}">
+                    <img src="{{ url_for('media', filename=story.cover_bundle.x160.jpeg) }}"
+                         alt="Текущая обложка" class="cover-thumb">
+                </picture>
+                <label class="checkbox">
+                    {{ form.delete_cover }} Удалить обложку
+                </label>
+            </div>
+        {% endif %}
+        {{ form.cover_image }}
+        {% if form.cover_image.errors %}
+            {% for error in form.cover_image.errors %}
+                <span class="help-inline">{{ error }}</span>
+            {% endfor %}
+        {% else %}
+            <span class="help-inline small">{{ form.cover_image.description }}</span>
+        {% endif %}
+    </div>
+</div>

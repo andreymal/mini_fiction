@@ -12,7 +12,7 @@ from markupsafe import Markup
 from mini_fiction.database import db
 from mini_fiction.bl.registry import Resource
 from mini_fiction.filters import filter_html, filtered_html_property
-from mini_fiction.logic.image import SavedImage, LogopicBundle, AvatarBundle, CharacterBundle
+from mini_fiction.logic.image import SavedImage, LogopicBundle, AvatarBundle, CharacterBundle, CoverBundle
 from mini_fiction.utils.misc import htmlcrop
 from mini_fiction.utils.random import random_string
 
@@ -494,6 +494,7 @@ class Story(DbEntity):  # type: ignore
     publishing_blocked_until = orm.Optional(datetime, 6)
     last_comment_id = orm.Required(int, default=0, index=True, optimistic=False)  # Для сортировки списка обсуждаемого
     extra = orm.Required(orm.LongStr, lazy=False, default='{}')
+    cover_image_bundle = orm.Optional(orm.Json, optimistic=False)
 
     in_series_permissions: Set[InSeriesPermissions] = orm.Set(InSeriesPermissions)
     chapters = orm.Set('Chapter')
@@ -556,6 +557,29 @@ class Story(DbEntity):  # type: ignore
 
     summary_as_html = filtered_html_property('summary', filter_html)
     notes_as_html = filtered_html_property('notes', filter_html)
+
+    @property
+    def cover_image(self) -> Optional[SavedImage]:
+        if not self.cover_image_bundle:
+            return None
+        return SavedImage(**self.cover_image_bundle)
+
+    @cover_image.setter
+    def cover_image(self, value: Optional[SavedImage]) -> None:
+        if value:
+            self.cover_image_bundle = value.dict()
+        else:
+            del self.cover_image
+
+    @cover_image.deleter
+    def cover_image(self) -> None:
+        self.cover_image_bundle = {}
+
+    @property
+    def cover_bundle(self) -> Optional[CoverBundle]:
+        if not self.cover_image:
+            return None
+        return self.cover_image.resized  # type: ignore[return-value]
 
     def list_downloads(self):
         from mini_fiction.downloads import list_formats

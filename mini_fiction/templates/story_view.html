@@ -38,45 +38,62 @@
             {{ edit_buttons(story) }}
         </div>
 
-        <div class="story-info-header">
-            <h1 id="story_title" class="story-title" itemprop="name">
-                <a itemprop="url" class="invisible-link" href="{{ url_for('story.view', pk=story.id, _external=True) }}">{{ story.title }}</a>
-            </h1>
+        <div class="story-info-top">
+            {# Cover image or placeholder #}
+            {% if story.cover_bundle %}
+                <div class="story-info-cover">
+                    <picture>
+                        <source type="image/webp" srcset="{{ url_for('media', filename=story.cover_bundle.x320.webp) }}">
+                        <img src="{{ url_for('media', filename=story.cover_bundle.x320.jpeg) }}"
+                             alt="{{ story.title }}" itemprop="image">
+                    </picture>
+                </div>
+            {% else %}
+                <div class="story-info-cover-placeholder" aria-hidden="true">&#128214;</div>
+            {% endif %}
 
-            <span class="vote-area-1 js-vote-area-1-{{ story.id }}">
-                {{- story.bl.vote_area_1_html(user=current_user, user_vote=vote)|safe -}}
-            </span>{#
-            #}<span class="js-vote-view-{{ story.id }}" style="display: inline;">
-                {{- story.bl.vote_view_html(user=current_user, full=True)|safe -}}
-            </span>
+            <div class="story-info-main">
+                <div class="story-info-header">
+                    <h1 id="story_title" class="story-title" itemprop="name">
+                        <a itemprop="url" class="invisible-link" href="{{ url_for('story.view', pk=story.id, _external=True) }}">{{ story.title }}</a>
+                    </h1>
 
-            {% include 'includes/story_marks.html' %}
-        </div>
+                    <span class="vote-area-1 js-vote-area-1-{{ story.id }}">
+                        {{- story.bl.vote_area_1_html(user=current_user, user_vote=vote)|safe -}}
+                    </span>{#
+                    #}<span class="js-vote-view-{{ story.id }}" style="display: inline;">
+                        {{- story.bl.vote_view_html(user=current_user, full=True)|safe -}}
+                    </span>
 
-        <div class="vote-area-2 js-vote-area-2-{{ story.id }}">
-            {{- story.bl.vote_area_2_html(user=current_user, user_vote=vote)|safe -}}
-        </div>
+                    {% include 'includes/story_marks.html' %}
+                </div>
 
-            <p>
-                {{ tags_block(story.prepared_tags, story.id) }}
-            </p>
-            <p>
-                {{ characters_block(story.prepared_characters) }}
-            </p>
+                <div class="vote-area-2 js-vote-area-2-{{ story.id }}">
+                    {{- story.bl.vote_area_2_html(user=current_user, user_vote=vote)|safe -}}
+                </div>
 
-        <p>{{ pgettext('story_written_by', 'Written by:') }} {% include 'includes/story_authors_list_microdata.html' %}</p>
-        {% if contributors.editors -%}
-            <p>{{ pgettext('story_info', 'Editors:') }} {% for u in contributors.editors -%}
-                <a class="authorlink" href="{{ url_for('author.info', user_id=u.id) }}">{{ u.username }}</a>{% if not loop.last %}, {% endif -%}
-            {% endfor %}</p>
-        {%- endif %}
-        {% if contributors.betas -%}
-            <p>{{ pgettext('story_info', 'Beta readers:') }} {% for u in contributors.betas -%}
-                <a class="authorlink" href="{{ url_for('author.info', user_id=u.id) }}">{{ u.username }}</a>{% if not loop.last %}, {% endif -%}
-            {% endfor %}</p>
-        {%- endif %}
+                <p>
+                    {{ tags_block(story.prepared_tags, story.id) }}
+                </p>
+                <p>
+                    {{ characters_block(story.prepared_characters) }}
+                </p>
 
-        <div class="story-summary" itemprop="description">{{ story.summary_as_html }}</div>
+                <p>{{ pgettext('story_written_by', 'Written by:') }} {% include 'includes/story_authors_list_microdata.html' %}</p>
+                {% if contributors.editors -%}
+                    <p>{{ pgettext('story_info', 'Editors:') }} {% for u in contributors.editors -%}
+                        <a class="authorlink" href="{{ url_for('author.info', user_id=u.id) }}">{{ u.username }}</a>{% if not loop.last %}, {% endif -%}
+                    {% endfor %}</p>
+                {%- endif %}
+                {% if contributors.betas -%}
+                    <p>{{ pgettext('story_info', 'Beta readers:') }} {% for u in contributors.betas -%}
+                        <a class="authorlink" href="{{ url_for('author.info', user_id=u.id) }}">{{ u.username }}</a>{% if not loop.last %}, {% endif -%}
+                    {% endfor %}</p>
+                {%- endif %}
+
+                <div class="story-summary" itemprop="description">{{ story.summary_as_html }}</div>
+            </div>{# /.story-info-main #}
+        </div>{# /.story-info-top #}
 
         {% if story.notes %}
             <div>{{ pgettext('story_info', 'Story notes:') }}</div>

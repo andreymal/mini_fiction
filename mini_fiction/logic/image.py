@@ -55,7 +55,15 @@ class LogopicBundle(BaseModel):
     _kind: ClassVar[str] = "logopics"
 
 
-ImageBundle = Union[AvatarBundle, CharacterBundle, LogopicBundle]
+class CoverBundle(BaseModel):
+    x160: ImageMeta
+    x320: ImageMeta
+
+    kind: Literal["covers"] = "covers"
+    _kind: ClassVar[str] = "covers"
+
+
+ImageBundle = Union[AvatarBundle, CharacterBundle, LogopicBundle, CoverBundle]
 
 SQUARE_IMAGES = frozenset((AvatarBundle, CharacterBundle))
 
